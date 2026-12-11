@@ -9,3 +9,4 @@ Route::apiResource('provinces', ProvinceController::class);
 Route::apiResource('cities', CityController::class);
 Route::apiResource('districts', DistrictController::class);
 Route::get('provinces/{province}/cities', [CityController::class, 'byProvince']);
+Route::get('cities/{city}/districts', [DistrictController::class, 'byCity']);
