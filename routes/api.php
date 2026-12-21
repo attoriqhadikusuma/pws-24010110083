@@ -18,18 +18,32 @@ Route::prefix('auth')->group(function () {
     });
 });
 
-// Province: wajib login
+// Semua endpoint wilayah wajib login
 Route::middleware('auth:api')->group(function () {
     Route::apiResource('provinces', ProvinceController::class)
-        ->only(['index', 'show']);
+    ->only(['index', 'show']);
 
     Route::apiResource('provinces', ProvinceController::class)
-        ->except(['index', 'show'])
-        ->middleware('can:manage-provinces');
-});
+    ->except(['index', 'show'])
+    ->middleware('can:manage-provinces');
 
-// City dan District (dari Tugas 1 dan 2)
+// City: baca semua user, tulis admin dan operator, restore admin
 Route::get('provinces/{province}/cities', [CityController::class, 'byProvince']);
-Route::apiResource('cities', CityController::class);
+Route::apiResource('cities', CityController::class)
+    ->only(['index', 'show']);
+Route::apiResource('cities', CityController::class)
+    ->except(['index', 'show'])
+    ->middleware('can:manage-regions');
+Route::post('cities/{id}/restore', [CityController::class, 'restore'])
+    ->middleware('can:restore-regions');
+
+// District: aturan sama dengan City
 Route::get('cities/{city}/districts', [DistrictController::class, 'byCity']);
-Route::apiResource('districts', DistrictController::class);
+Route::apiResource('districts', DistrictController::class)
+    ->only(['index', 'show']);
+Route::apiResource('districts', DistrictController::class)
+    ->except(['index', 'show'])
+    ->middleware('can:manage-regions');
+Route::post('districts/{id}/restore', [DistrictController::class, 'restore'])
+    ->middleware('can:restore-regions');
+});

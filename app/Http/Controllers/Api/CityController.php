@@ -48,4 +48,15 @@ class CityController extends Controller
     {
         return CityResource::collection($province->cities()->orderBy('code')->paginate(10));
     }
+
+    public function restore(int $id)
+    {
+        $city = City::onlyTrashed()->findOrFail($id);
+
+        abort_if(Province::onlyTrashed()->where('id', $city->province_id)->exists(), 409, 'Province is deleted.');
+
+        $city->restore();
+
+        return new CityResource($city);
+    }
 }
